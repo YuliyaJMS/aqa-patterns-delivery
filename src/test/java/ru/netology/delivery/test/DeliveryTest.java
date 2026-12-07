@@ -30,36 +30,28 @@ class DeliveryTest {
         String firstMeetingDate = DataGenerator.generateDate(4);
         String secondMeetingDate = DataGenerator.generateDate(7);
 
-        // --- первичное заполнение ---
         $("[data-test-id='city'] input").setValue(validUser.getCity());
 
-        // дата: двойной клик + удаление старого значения, затем setValue
         $("[data-test-id=date] input").doubleClick().sendKeys(Keys.DELETE);
         $("[data-test-id='date'] input").setValue(firstMeetingDate);
 
         $("[data-test-id='name'] input").setValue(validUser.getName());
         $("[data-test-id='phone'] input").setValue(validUser.getPhone());
 
-        // чекбокс согласия — по data-test-id
         $("[data-test-id='agreement']").click();
 
-        // кнопка «Запланировать» — по классу
         $("button.button").click();
 
-        // плашка успеха (текст БЕЗ слова «Успешно!»)
         $(".notification__content")
                 .shouldBe(Condition.visible, Duration.ofSeconds(15))
                 .shouldHave(exactText("Встреча успешно запланирована на " + firstMeetingDate));
 
-        // --- перепланирование ---
         $("[data-test-id=date] input").doubleClick().sendKeys(Keys.DELETE);
         $("[data-test-id='date'] input").setValue(secondMeetingDate);
         $("button.button").click();
 
-        // кнопка «Перепланировать»
         $(".button__content").click();
 
-        // финальная плашка (в приложении тут ДВА пробела перед датой)
         $("[data-test-id='success-notification'] .notification__content")
                 .shouldBe(Condition.visible, Duration.ofSeconds(15))
                 .shouldHave(exactText("Встреча успешно запланирована на  " + secondMeetingDate));
